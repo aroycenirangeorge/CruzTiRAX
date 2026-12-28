@@ -35,7 +35,7 @@ python3 -m venv .venv
 
 ## Prepare data
 
-Place these files in one directory:
+Place these CSV files under `data/`
 
 ```text
 patients.csv
@@ -43,8 +43,6 @@ conditions.csv
 medications.csv
 observations.csv
 ```
-
-The current project includes sample CSV files under `data/`.
 
 Set a stable, private tokenization salt before ingestion:
 
