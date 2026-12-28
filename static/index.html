@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CruzTiRAX / field console</title>
+  <style>
+    :root {
+      --ink: #18211d;
+      --paper: #f1efe7;
+      --lime: #c7df58;
+      --blue: #8ebed0;
+      --coral: #ee7d62;
+      --line: rgba(24, 33, 29, 0.18);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 15px/1.45 "Courier New", Courier, monospace;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.16;
+      background-image: repeating-linear-gradient(0deg, transparent 0 23px, var(--ink) 24px);
+    }
+    .shell {
+      position: relative;
+      width: min(1120px, calc(100% - 32px));
+      margin: 22px auto 64px;
+    }
+    header {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: end;
+      border-bottom: 3px solid var(--ink);
+      padding: 8px 0 14px;
+    }
+    h1 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(38px, 8vw, 88px);
+      line-height: 0.86;
+      letter-spacing: -0.07em;
+    }
+    .mark {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      font-size: 11px;
+    }
+    .status {
+      display: inline-block;
+      margin-top: 14px;
+      padding: 5px 8px;
+      border: 1px solid var(--ink);
+      background: var(--lime);
+      box-shadow: 4px 4px 0 var(--ink);
+    }
+    .status.offline { background: var(--coral); }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.65fr;
+      margin-top: 26px;
+      border: 1px solid var(--ink);
+    }
+    .panel { padding: 18px; min-height: 0; }
+    .panel + .panel { border-left: 1px solid var(--ink); }
+    .panel.blue { background: var(--blue); }
+    .panel.lime { background: var(--lime); }
+    .kicker {
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--ink);
+      padding-bottom: 7px;
+      text-transform: uppercase;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+    }
+    .number {
+      min-height: 150px;
+      display: flex;
+      align-items: center;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(70px, 16vw, 170px);
+      line-height: 0.8;
+      letter-spacing: -0.08em;
+      overflow-wrap: anywhere;
+    }
+    .number.word { font-size: clamp(42px, 8vw, 76px); letter-spacing: -0.04em; }
+    .definition { border-top: 1px solid var(--ink); padding-top: 10px; }
+    .metric-list { display: grid; gap: 10px; margin-top: 14px; }
+    .metric {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: baseline;
+      border-bottom: 1px dotted var(--ink);
+      padding-bottom: 7px;
+    }
+    .metric strong { font-family: Georgia, serif; font-size: 28px; }
+    .workbench {
+      display: grid;
+      grid-template-columns: 1fr 0.72fr;
+      margin-top: 20px;
+      border: 1px solid var(--ink);
+    }
+    .workbench .panel + .panel { border-left: 1px solid var(--ink); }
+    label { display: block; margin-bottom: 8px; }
+    textarea {
+      width: 100%;
+      min-height: 118px;
+      resize: vertical;
+      border: 1px solid var(--ink);
+      border-radius: 0;
+      background: rgba(255,255,255,0.55);
+      color: var(--ink);
+      padding: 12px;
+      font: 13px/1.5 "Courier New", monospace;
+    }
+    button {
+      border: 1px solid var(--ink);
+      border-radius: 0;
+      background: var(--ink);
+      color: var(--paper);
+      padding: 9px 12px;
+      margin: 10px 8px 0 0;
+      font: 700 12px "Courier New", monospace;
+      cursor: pointer;
+    }
+    button.light { background: transparent; color: var(--ink); }
+    pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      margin: 14px 0 0;
+      min-height: 150px;
+    }
+    .accept { color: #235d35; }
+    .reject { color: #a12e1f; }
+    @media (max-width: 760px) {
+      .grid, .workbench { grid-template-columns: 1fr; }
+      .panel + .panel { border-left: 0 !important; border-top: 1px solid var(--ink); }
+      header { grid-template-columns: 1fr; }
+      .mark { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div>
+        <h1>CruzTiRAX</h1>
+        <span id="api-status" class="status">checking the line</span>
+      </div>
+      <div class="mark">read-only / aggregate / 2026</div>
+    </header>
+
+    <section class="grid">
+      <article class="panel lime">
+        <div class="kicker"><span>01 / cohort</span><span>metformin + T2D</span></div>
+        <div id="cohort-count" class="number">—</div>
+        <div class="definition">
+          Adults 18+ at first metformin start; HbA1c &gt; 5.7%, strictly after index date.
+        </div>
+      </article>
+
+      <aside class="panel blue">
+        <div class="kicker"><span>02 / guardrails</span><span>live</span></div>
+        <div class="metric-list">
+          <div class="metric"><span>threshold</span><strong id="threshold">10</strong></div>
+          <div class="metric"><span>quarantine</span><strong id="quarantine">—</strong></div>
+          <div class="metric"><span>clean tables</span><strong id="clean-tables">—</strong></div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="workbench">
+      <article class="panel">
+        <div class="kicker"><span>03 / SQL specimen</span><span>aggregate only</span></div>
+        <label for="sql-input">Query the warehouse</label>
+        <textarea id="sql-input">SELECT COUNT(DISTINCT patient_token) AS patient_count
+FROM clean_patients</textarea>
+        <button id="run-query" type="button">run guarded</button>
+        <button class="light" type="button" data-sample="DELETE FROM clean_patients">write</button>
+        <button class="light" type="button" data-sample="SELECT * FROM clean_patients">star</button>
+        <button class="light" type="button" data-sample="SELECT COUNT(*) AS patient_count FROM token_map">map</button>
+      </article>
+      <article class="panel">
+        <div class="kicker"><span>04 / answer</span><span id="answer-status">waiting</span></div>
+        <pre id="answer">A guarded result will appear here.</pre>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    const statusEl = document.getElementById("api-status");
+    const cohortEl = document.getElementById("cohort-count");
+    const answerEl = document.getElementById("answer");
+    const answerStatusEl = document.getElementById("answer-status");
+
+    async function loadCohort() {
+      statusEl.textContent = "checking the line";
+      statusEl.className = "status";
+      try {
+        const [cohortRes, auditRes] = await Promise.all([
+          fetch("/api/cohort/metformin-hba1c"),
+          fetch("/api/audit/summary")
+        ]);
+        if (!cohortRes.ok) throw new Error("cohort HTTP " + cohortRes.status);
+        if (!auditRes.ok) throw new Error("audit HTTP " + auditRes.status);
+
+        const cohort = await cohortRes.json();
+        const audit = await auditRes.json();
+        statusEl.textContent = "read-only line / online";
+
+        document.getElementById("threshold").textContent = cohort.threshold ?? 10;
+        cohortEl.className = "number";
+        if (cohort.status === "suppressed" || cohort.count == null) {
+          cohortEl.textContent = "held";
+          cohortEl.classList.add("word");
+        } else {
+          cohortEl.textContent = Number(cohort.count).toLocaleString();
+        }
+
+        const total = audit.quarantined_total;
+        document.getElementById("quarantine").textContent =
+          total == null ? "held" : Number(total).toLocaleString();
+
+        const tables = audit.tables || {};
+        const visible = Object.values(tables).filter(value => value != null).length;
+        document.getElementById("clean-tables").textContent = visible + " / 5";
+      } catch (error) {
+        statusEl.textContent = "offline / static";
+        statusEl.className = "status offline";
+        cohortEl.textContent = "—";
+        answerEl.textContent = "Could not reach the API: " + error.message;
+      }
+    }
+
+    async function runGuard() {
+      const sql = document.getElementById("sql-input").value;
+      answerStatusEl.textContent = "checking";
+      answerStatusEl.className = "";
+      answerEl.textContent = "…";
+      try {
+        const response = await fetch("/api/guard/query", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ sql })
+        });
+        const data = await response.json();
+        const rejected = data.status === "rejected";
+        answerStatusEl.textContent = rejected ? "rejected" : data.status;
+        answerStatusEl.className = rejected ? "reject" : "accept";
+        answerEl.textContent = JSON.stringify(data, null, 2);
+      } catch (error) {
+        answerStatusEl.textContent = "offline";
+        answerStatusEl.className = "reject";
+        answerEl.textContent = error.message;
+      }
+    }
+
+    document.querySelectorAll("[data-sample]").forEach(button => {
+      button.addEventListener("click", () => {
+        document.getElementById("sql-input").value = button.dataset.sample;
+        runGuard();
+      });
+    });
+    document.getElementById("run-query").addEventListener("click", runGuard);
+    loadCohort();
+  </script>
+</body>
+</html>

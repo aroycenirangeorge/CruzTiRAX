@@ -1,0 +1,19 @@
+[project]
+name = "cruztirax"
+version = "0.2.0"
+description = "Privacy-preserving clinical cohort console"
+requires-python = ">=3.10"
+dependencies = [
+  "fastapi",
+  "uvicorn",
+  "pydantic",
+]
+
+[project.optional-dependencies]
+test = [
+  "pytest",
+  "httpx",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,18 @@
+# Virtual environments & caches
+.venv/
+.pytest_cache/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Environment & secrets
+.env
+.env.*
+*.key
+*.pem
+
+# Raw clinical datasets, SQLite DBs & runtime logs
+data/*.csv
+data/*.sqlite*
+logs/
+*.zip
