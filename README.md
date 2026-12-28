@@ -54,7 +54,12 @@ Keep the same salt across runs for the same patient IDs. Do not commit the salt.
 
 ## Run the complete pipeline
 
+### One-click command
+
+The easiest way to rebuild the data, run verification, and start the console is:
+
 ```bash
+chmod +x scripts/run.sh
 ./scripts/run.sh --data-dir data --db-path data/cruztirax.sqlite --fresh
 ```
 
